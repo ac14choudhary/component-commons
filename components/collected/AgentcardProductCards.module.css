@@ -1,0 +1,771 @@
+/* Agentcard's opencommerce and Issuing product cards (agentcard.com, #v7-wallet).
+   Values come from the original's rules; its viewport breakpoints are container queries
+   on the root, which is the page's content column. */
+
+.frame {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 80px max(40px, 50vw - 600px) 110px;
+  background: #fff;
+}
+
+@media (max-width: 767px) {
+  .frame {
+    padding: 50px 20px 65px;
+  }
+}
+
+.preview {
+  box-sizing: border-box;
+  padding: 40px 24px 56px;
+  background: #fff;
+}
+
+.preview[data-surface="dark"] {
+  background: #111212;
+}
+
+.root {
+  --ink: #171818;
+  --paper: #fff;
+  --blue: #00f;
+  --sky: #ccdbff;
+  --card-line: rgba(23, 24, 24, 0.16);
+  --card-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(23, 24, 24, 0.06), 7px 7px 0 rgba(23, 24, 24, 0.1);
+  --quiet: 0.6;
+  --sheet: #fff;
+  --sheet-ink: #171818;
+  --pick: #000;
+  --display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --spring: cubic-bezier(0.22, 1.55, 0.36, 1);
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --scr-out: cubic-bezier(0.32, 0.72, 0, 1);
+  container: agentcard / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--ac-body), Inter, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizelegibility;
+}
+
+.root[data-theme="dark"] {
+  --ink: #f2f1ec;
+  --paper: #1c1d1d;
+  --card-line: rgba(255, 255, 255, 0.12);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -2px 0 rgba(0, 0, 0, 0.28), 7px 7px 0 rgba(255, 255, 255, 0.07);
+  --quiet: 0.68;
+  --sheet: #1c1d1d;
+  --sheet-ink: #f2f1ec;
+  --pick: #f2f1ec;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+/* ───── grid and cards ───── */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  gap: 0;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: var(--card-shadow);
+}
+
+@container agentcard (min-width: 944px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .card {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* ───── stage: the tile field behind each card ───── */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  min-height: 320px;
+  padding: clamp(14px, 2cqw, 22px);
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--blue);
+}
+
+.commerce .stage {
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(18px, 2.2cqw, 26px);
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(23, 24, 24, 0.38)),
+    linear-gradient(90deg, rgba(23, 24, 24, 0.34), transparent 16%, transparent 84%, rgba(23, 24, 24, 0.34));
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ───── opencommerce: the keycaps ───── */
+
+.stickerline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  color: #fff;
+}
+
+.hint {
+  position: relative;
+  width: 170px;
+  height: 66px;
+  margin: 0 auto 6px;
+  pointer-events: none;
+}
+
+.hintLabel {
+  display: block;
+  padding-top: 5px;
+  font-family: var(--display);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.6;
+  rotate: -7deg;
+}
+
+.hintArrow {
+  position: absolute;
+  top: 13px;
+  left: 68px;
+  display: block;
+  width: 92px;
+  height: 60px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.count {
+  position: absolute;
+  top: 14px;
+  left: 178px;
+  margin: 0;
+  font-family: var(--display);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: nowrap;
+  rotate: 5deg;
+  pointer-events: auto;
+}
+
+.countNum {
+  position: relative;
+  display: inline-block;
+}
+
+.countNum strong {
+  display: inline-block;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  animation: wobble 0.42s var(--out);
+}
+
+.plus {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  display: block;
+  color: var(--sky);
+  font-weight: 600;
+  translate: -50% 0;
+  animation: plus 0.82s var(--out) forwards;
+}
+
+@keyframes wobble {
+  30% {
+    rotate: -6deg;
+    scale: 1.18;
+  }
+  60% {
+    rotate: 4deg;
+  }
+}
+
+@keyframes plus {
+  0% {
+    opacity: 1;
+    translate: -50% 6px;
+  }
+  to {
+    opacity: 0;
+    translate: -50% -26px;
+  }
+}
+
+@keyframes still {
+  from {
+    opacity: 1;
+    translate: -50% -4px;
+  }
+  to {
+    opacity: 0;
+    translate: -50% -4px;
+  }
+}
+
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 16px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 10px 0 4px;
+  list-style: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  touch-action: none;
+  translate: 0;
+  transition: translate 0.72s var(--spring);
+}
+
+.slot[data-held] {
+  z-index: 200000;
+  transition: none;
+}
+
+.keycap {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 72px;
+  height: 72px;
+  margin: 0;
+  padding: 0 14px 16px;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: #fff;
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  appearance: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 85%;
+  rotate: var(--tilt);
+  transition:
+    transform 0.38s var(--spring),
+    scale 0.16s var(--out);
+}
+
+.slot[data-pressed] .keycap {
+  transform: translateY(4px) scale(0.94, 0.9);
+  transition-duration: 70ms;
+  transition-timing-function: ease-out;
+}
+
+.slot[data-held] .keycap {
+  cursor: grabbing;
+  scale: 1.06;
+}
+
+.keycap:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* The keycap is drawn orange; each key turns it to its own colour with hue-rotate. */
+.shell {
+  position: absolute;
+  inset: 4.2% 3.5%;
+  z-index: -1;
+  border-radius: 23%;
+  background:
+    linear-gradient(90deg, rgba(255, 226, 196, 0.16), transparent 20%, transparent 80%, rgba(70, 18, 0, 0.24)),
+    linear-gradient(180deg, rgb(214, 100, 34) 0%, rgb(187, 80, 31) 76%, rgb(151, 53, 20) 100%);
+  box-shadow:
+    inset 0 -2px 2px rgba(90, 26, 4, 0.45),
+    0 4px 7px rgba(0, 0, 0, 0.38);
+  filter: hue-rotate(var(--cap-hue));
+}
+
+.shell::before {
+  content: "";
+  position: absolute;
+  top: 2.3%;
+  right: 8%;
+  left: 8%;
+  height: 71%;
+  border-radius: 19% / 21%;
+  background:
+    radial-gradient(110% 80% at 26% 10%, rgba(255, 255, 255, 0.24), transparent 55%),
+    linear-gradient(180deg, rgb(241, 158, 71) 0%, rgb(237, 132, 50) 14%, rgb(237, 132, 50) 80%, rgb(242, 147, 58) 100%);
+  box-shadow:
+    inset -1.5px 0 0 rgba(245, 194, 137, 0.75),
+    inset 0 1px 0 rgba(255, 214, 170, 0.7),
+    0 1.5px 1px rgba(120, 40, 10, 0.4);
+}
+
+.legend {
+  position: relative;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+
+.capName {
+  display: block;
+  margin-top: 5px;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transform-origin: 50% -36px;
+  rotate: var(--tilt);
+  pointer-events: none;
+}
+
+/* ───── Issuing: the glass window ───── */
+
+.window {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.12)),
+    rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 12px 32px -10px rgba(23, 24, 24, 0.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  rotate: -1deg;
+  scale: 0.88;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @container agentcard (min-width: 821px) {
+    .window {
+      transform: perspective(1400px) rotateX(10deg) rotateY(-12deg);
+    }
+  }
+}
+
+.windowbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(0, 0, 255, 0.25);
+  background: var(--sky);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--blue);
+  font-family: var(--display);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.windowbar > span:first-child {
+  letter-spacing: 3px;
+  opacity: 0.45;
+}
+
+.winmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  line-height: 1;
+}
+
+.winmark svg {
+  display: block;
+  width: 0.8em;
+  height: 0.8em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6px;
+  stroke-linecap: square;
+}
+
+.sheet {
+  --scr-line: color-mix(in srgb, var(--sheet-ink) 12%, transparent);
+  --scr-muted: color-mix(in srgb, var(--sheet-ink) 55%, transparent);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: clamp(18px, 2.65cqw, 28px) clamp(14px, 2.2cqw, 24px);
+  color: var(--sheet-ink);
+  font-family: var(--ac-body), Inter, system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+  padding: 12px;
+  border: 1px solid var(--scr-line);
+  border-radius: 8px;
+  background: var(--sheet);
+  box-shadow: 0 1px 2px rgba(23, 24, 24, 0.08);
+}
+
+.list > * {
+  min-width: 0;
+}
+
+.listhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--scr-line);
+  color: var(--scr-muted);
+  font-size: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.row > :first-child {
+  min-width: 0;
+}
+
+.chip {
+  padding: 2px 6px;
+  border: 1px solid var(--scr-line);
+  border-radius: 4px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.chip b {
+  font-weight: 600;
+}
+
+.row small {
+  display: block;
+  color: var(--scr-muted);
+  font-size: 10px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: var(--sky);
+  color: var(--blue);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quiet {
+  background: color-mix(in srgb, var(--sheet-ink) 7%, transparent);
+  color: var(--scr-muted);
+}
+
+.picked {
+  outline: 1.5px solid var(--pick);
+  background: color-mix(in srgb, var(--sheet-ink) 4%, transparent);
+}
+
+/* Hovering the Issuing card (or focusing into it) replays the list: rows rise in turn,
+   then the multi-use card is picked. */
+@media (prefers-reduced-motion: no-preference) {
+  .issuing:is(:hover, :focus-within) .row {
+    animation: rise 0.24s var(--scr-out) calc(var(--i, 0) * 50ms) both;
+  }
+
+  .issuing:is(:hover, :focus-within) .row.picked {
+    animation:
+      rise 0.24s var(--scr-out) calc(var(--i, 0) * 50ms) both,
+      pick 0.26s var(--scr-out) 0.44s both;
+  }
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@keyframes pick {
+  0% {
+    border-color: var(--scr-line);
+    color: inherit;
+    background-color: transparent;
+    outline-color: transparent;
+  }
+}
+
+/* ───── copy ───── */
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  padding: 22px 12px 12px;
+}
+
+.title {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.line {
+  max-width: 44ch;
+  margin: 0 0 36px;
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  opacity: var(--quiet);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: space-between;
+  gap: 38px;
+  height: 40px;
+  margin-top: auto;
+  padding: 0 22px;
+  border: 1px solid color-mix(in srgb, #00f 72%, #171818);
+  border-radius: 8px;
+  background: var(--blue);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(23, 24, 24, 0.16),
+    0 1px 2px rgba(23, 24, 24, 0.24),
+    0 3px 8px rgba(0, 0, 255, 0.18);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    box-shadow 0.16s,
+    transform 0.12s var(--out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: color-mix(in srgb, #00f 88%, #fff);
+  }
+}
+
+.button:active {
+  box-shadow:
+    inset 0 2px 3px rgba(23, 24, 24, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+  transform: translateY(1px);
+  transition-duration: 80ms;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.out {
+  display: block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-right: -4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ───── narrower containers (the original's 767px and 479px viewports) ───── */
+
+@container agentcard (max-width: 727px) {
+  .hint {
+    height: auto;
+  }
+
+  .count {
+    position: static;
+    margin: 52px 0 0;
+    text-align: right;
+    rotate: 3deg;
+  }
+
+  .issuing .stage {
+    min-height: 0;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+}
+
+@container agentcard (max-width: 439px) {
+  .band {
+    gap: 12px 10px;
+    max-width: 300px;
+  }
+
+  .keycap {
+    width: 60px;
+    height: 60px;
+    padding: 0 11px 13px;
+  }
+
+  .legend {
+    font-size: 18px;
+  }
+
+  .capName {
+    transform-origin: 50% -30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .keycap {
+    transition: none;
+  }
+
+  /* Colours still fade; the press no longer moves. */
+  .button {
+    transition-property: background-color, color;
+  }
+
+  .slot[data-pressed] .keycap {
+    transform: none;
+    opacity: 0.85;
+  }
+
+  .countNum strong {
+    animation: none;
+  }
+
+  .plus {
+    animation-name: still;
+  }
+}

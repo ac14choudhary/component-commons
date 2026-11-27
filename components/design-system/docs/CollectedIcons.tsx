@@ -135,3 +135,18 @@ export const CodeCardIcon = () => (
     <rect x="2.75" y="9.75" width="7.5" height="7.5" rx="1.5" />
   </Icon>
 );
+
+export const KeycapCardsIcon = () => (
+  <Icon>
+    <rect x="1.75" y="2.75" width="7.5" height="14.5" rx="1.75" />
+    <rect x="10.75" y="2.75" width="7.5" height="14.5" rx="1.75" />
+    <g fill="currentColor" stroke="none">
+      <rect x="3.5" y="5" width="1.75" height="1.75" rx="0.5" />
+      <rect x="5.75" y="5" width="1.75" height="1.75" rx="0.5" />
+      <rect x="3.5" y="7.25" width="1.75" height="1.75" rx="0.5" />
+      <rect x="5.75" y="7.25" width="1.75" height="1.75" rx="0.5" />
+    </g>
+    <path d="M12.5 6.25 16.5 5.5v4l-4 .75z" />
+    <path d="M3.5 12.75h4M3.5 14.75h2.5M12.5 12.75h4M12.5 14.75h2.5" strokeLinecap="round" />
+  </Icon>
+);

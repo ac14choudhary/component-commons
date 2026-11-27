@@ -30,7 +30,9 @@ import PagePeel from "@/components/collected/PagePeel";
 import pagePeelStyles from "@/components/collected/PagePeel.module.css";
 import ModelSwitcher from "@/components/collected/ModelSwitcher";
 import modelSwitcherStyles from "@/components/collected/ModelSwitcher.module.css";
-import { StripeGridIcon, SafetyCardsIcon, AuthCardsIcon, WeaveToolsIcon, CardStackIcon, PanelsIcon, NarrowingBarsIcon, HubIcon, StoriesIcon, FeatureCardsIcon, MediaMaskIcon, RecurringLoopIcon, SurfacesIcon, PeelIcon, CodeCardIcon } from "@/components/design-system/docs/CollectedIcons";
+import AgentcardProductCards from "@/components/collected/AgentcardProductCards";
+import agentcardStyles from "@/components/collected/AgentcardProductCards.module.css";
+import { StripeGridIcon, SafetyCardsIcon, AuthCardsIcon, WeaveToolsIcon, CardStackIcon, PanelsIcon, NarrowingBarsIcon, HubIcon, StoriesIcon, FeatureCardsIcon, MediaMaskIcon, RecurringLoopIcon, SurfacesIcon, PeelIcon, CodeCardIcon, KeycapCardsIcon } from "@/components/design-system/docs/CollectedIcons";
 
 export type CollectedDoc = DocBody & {
   /** A small drawing of the component's shape, for its overview card. */
@@ -1267,6 +1269,85 @@ export const collectedDocs: CollectedDoc[] = [
         "Behaviour",
         "Matches in search, the empty list, copy (text, announcement, check for 1s), line anchors through switch flips, model and tab changes, keyboard order, and the phone icons",
       ],
+    ],
+  },
+  {
+    slug: "agentcard-product-cards",
+    icon: <KeycapCardsIcon />,
+    name: "Agentcard Product Cards",
+    description: "Agentcard's opencommerce and Issuing cards: two blue stages of drifting scanline tiles, one with store keycaps you can press and drag, one with a tilted glass window of issued cards that follows the pointer. Keys thock, and every press ticks.",
+    source: ["components/collected/AgentcardProductCards.tsx", "components/collected/AgentcardProductCards.module.css"],
+    importCode: `import AgentcardProductCards from "@/components/collected/AgentcardProductCards";`,
+    usage: `<AgentcardProductCards />`,
+    composition: `AgentcardProductCards
+├── opencommerce card
+│   ├── Tile field (canvas)
+│   ├── Hint and click counter
+│   ├── Store keycap × 14
+│   └── Title, line and button
+└── Issuing card
+    ├── Tile field (canvas, follows the pointer)
+    ├── Window: issued card × 3
+    └── Title, line and button`,
+    api: [
+      {
+        name: "AgentcardProductCards",
+        description:
+          "Two cards side by side, stacked when the root is under 944px wide. Each stage is a canvas of 10×4px tiles in 6px rows. Two octaves of value noise drift through their brightness and colour along the original's colour loop: two blues and a near-black green (the original writes #00f in short hex and reads six digits, so that stop loses its blue). Tiles near full brightness lift toward sky blue. The first time a stage is half on screen, a square reveal opens from its centre over 1.3s. On Issuing the pointer leaves a 0.52s trail with a ring that spreads from it, and a press splashes wider. Pressing a key plays a thock (a sine falling from 190Hz to 70Hz over 70ms, with a click of filtered noise), sinks it 4px in 70ms, and adds one to the counter, which wobbles under a rising +1. A key stays down at least 120ms. Drag one (it starts after 5px) and on release it springs home in 0.72s with an overshoot, staying above the others. Space and Enter press keys too. Keys and links tick on press and on release; on touch both ticks play on release, 45ms apart. Hovering or focusing into the Issuing card replays its list: rows rise 4px in 0.24s, 50ms apart, and the multi-use card is picked at 0.44s. The window tilts back in perspective from 821px. The canvases run only while on screen. Reduced motion draws each field once, fully revealed and without the trail, keeps the window flat, and drops the key dip, the wobble and the list replay; the +1 fades in place.",
+        props: [
+          ["theme", '"light" | "dark"', '"light"', "Light is the original's mode. Dark sets the cards and the window's list on dark surfaces; the stages stay as they are."],
+          ["clicks", "number", "47", "The counter's starting value. The original shows a total shared by every visitor."],
+          ["sound", "boolean", "true", "Plays the keycap thock and the press and release ticks."],
+          ["stores", "Store[]", "The original's 14 stores", "{ name, tilt, hue, legend? }: tilt in degrees, hue as the keycap's hue-rotate from orange, legend defaults to the name's first letter."],
+          ["commerce", "ProductCopy", "The original's opencommerce copy", "{ title, line, cta, href?, external? }. external adds the outward arrow."],
+          ["issuing", "ProductCopy & { file?, brand?, cards? }", "The original's Issuing copy and list", "cards: { last4, terms, status, quiet?, picked? }. Line breaks in line are kept."],
+        ],
+      },
+    ],
+    examples: [
+      {
+        id: "light",
+        title: "Light",
+        code: `<AgentcardProductCards />`,
+        layout: { align: "stretch" },
+        preview: <div className={agentcardStyles.preview}><AgentcardProductCards /></div>,
+      },
+      {
+        id: "dark",
+        title: "Dark",
+        code: `<AgentcardProductCards theme="dark" />`,
+        layout: { align: "stretch" },
+        preview: <div className={agentcardStyles.preview} data-surface="dark"><AgentcardProductCards theme="dark" /></div>,
+      },
+    ],
+    frame: <div className={agentcardStyles.frame}><AgentcardProductCards /></div>,
+    origin: { site: "Agentcard", url: "https://agentcard.com/", capturedOn: "2026-11-27", selector: "#v7-wallet .v7-sol-purchase, #v7-wallet .v7-sol-issuing" },
+    substitutions: [
+      ["Store logos on the keycaps", "Each store's first letter, in white", "Their logos aren't copied. The original prints every logo in white too."],
+      ["A rendered keycap image, tinted per key with hue-rotate", "A keycap drawn in CSS from the render's measured colours, tinted with the same hue-rotate values", "Their images aren't copied."],
+      ["“Agentcard” on the window's card chips", "“Card”", "Brand names aren't copied."],
+      ["A click total shared by every visitor", "A local count that starts at 47 (the clicks prop)", "There's no shared backend. The count still rises with every press, with the same +1 and wobble."],
+      ["Neue Haas Grotesk Display Pro, named but never loaded", "Helvetica Neue, Helvetica, Arial", "Paid fonts aren't copied. The original falls back to this stack, so it's what visitors see."],
+      ["Headings at weight 400 and line height 1.1; buttons at 400", "Weight 500 and line height 1.15; buttons at 500", "Collected type rules."],
+      ["Card lines at line height 1.3", "1.4", "Collected type rules."],
+      ["The tile field's noise hash", "A different integer hash with the same octaves, scales, drift and colour loop", "Their script isn't copied, so the clouds fall in different places. Colours, speed, reveal and the pointer trail follow its constants."],
+      ["Viewport breakpoints (1024, 901, 767 and 479px) and vw padding", "Container queries on the root at the matching content widths (944, 821, 727 and 439px), and cqw", "It lays out the same in the window and in the narrower docs preview. Windows 768–807px wide get the phone layout a little early."],
+      ["A pixel-art cursor", "The system pointer, and grabbing while a key is dragged", "The cursor belongs to the site, not the cards."],
+      ["Ticks on every link and button on the page", "Ticks on the cards' own keys and buttons", "A component shouldn't make sound for the rest of the page."],
+      ["With reduced motion, +1 marks stay above the counter (the page turns off every animation, so they never finish)", "They fade in place over 0.82s", "The original's own reduced-motion keyframes for the +1 intend this."],
+      ["With reduced motion, a pressed key looks the same", "It dims to 85%", "The original's reduced-motion rule for pressed keys asks for this, so a press still shows."],
+      ["The doodled arrow and the window's asterisk mark", "Redrawn paths of the same size and stroke", "Their artwork isn't copied."],
+      ["3D stickers floating around the section", "Left out", "They sit outside the cards."],
+      ["Light page only", 'theme="dark": dark cards and list on the same stages', "Every collected component has both modes."],
+    ],
+    fidelity: [
+      ["1440px · layout at rest", "2.68% of pixels differ, with text, canvases and logos hidden on both pages. The cards are 6px taller from the type rules; with the original's line heights and weights put back, 2.04% and the same height, nearly all of it the drawn keycaps"],
+      ["390px · layout at rest", "7.65% of pixels differ: the type rules make the stacked cards 14px taller and shift everything below. With the original's type put back, 2.52% and the same height"],
+      ["1440px / 390px · type", "4.52% and 11.74% of pixels differ, canvases and logos hidden: the weight 500 headings, the taller lines, and “Card” for “Agentcard”"],
+      ["1440px / 390px · everything shown", "15.85% and 18.49% of pixels differ: the tile clouds fall in different places, letters stand in for logos, and the text shifts as above"],
+      ["Motion and input", "The same script on both pages: a key holds at least 120ms (121ms here, 123ms there) and sinks to translateY(4px) scale(0.94, 0.9); the +1 rises over 820ms while the number wobbles for 420ms; a dragged key sits at z-index 200000 and scale 1.06, and on release both spring back with the same 5.7px overshoot, settling in 0.64s here and 0.68s there; sweeping the Issuing stage lifts the field near the pointer to the same level (about 130 of 255) on both, fading within 1.5s, while opencommerce ignores the pointer; hovering replays identical list animations (rise 240ms at +50, +100 and +150ms; pick 260ms at +440ms), removed on leave; the window has the same 3D matrix, −1° rotation and 0.88 scale"],
+      ["Sound", "The same audio graph on both pages: each key press starts one sine oscillator and a 900-sample noise click, and keys and links tick with a 12ms noise burst on press and on release"],
+      ["Reduced motion", "Checked on both pages: still fields without a trail, no spring, a flat window, no list replay and no wobble. The +1 and the pressed key differ as listed above"],
     ],
   },
 ];
