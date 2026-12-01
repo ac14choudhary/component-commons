@@ -30,7 +30,9 @@ import PagePeel from "@/components/collected/PagePeel";
 import pagePeelStyles from "@/components/collected/PagePeel.module.css";
 import ModelSwitcher from "@/components/collected/ModelSwitcher";
 import modelSwitcherStyles from "@/components/collected/ModelSwitcher.module.css";
-import { StripeGridIcon, SafetyCardsIcon, AuthCardsIcon, WeaveToolsIcon, CardStackIcon, PanelsIcon, NarrowingBarsIcon, HubIcon, StoriesIcon, FeatureCardsIcon, MediaMaskIcon, RecurringLoopIcon, SurfacesIcon, PeelIcon, CodeCardIcon } from "@/components/design-system/docs/CollectedIcons";
+import SubscriptionWelcome from "@/components/collected/SubscriptionWelcome";
+import subscriptionWelcomeStyles from "@/components/collected/SubscriptionWelcome.module.css";
+import { SubscriptionWelcomeIcon, StripeGridIcon, SafetyCardsIcon, AuthCardsIcon, WeaveToolsIcon, CardStackIcon, PanelsIcon, NarrowingBarsIcon, HubIcon, StoriesIcon, FeatureCardsIcon, MediaMaskIcon, RecurringLoopIcon, SurfacesIcon, PeelIcon, CodeCardIcon } from "@/components/design-system/docs/CollectedIcons";
 
 export type CollectedDoc = DocBody & {
   /** A small drawing of the component's shape, for its overview card. */
@@ -59,6 +61,80 @@ export type CollectedDoc = DocBody & {
 };
 
 export const collectedDocs: CollectedDoc[] = [
+  {
+    slug: "subscription-welcome",
+    contributor: "ac14choudhary",
+    icon: <SubscriptionWelcomeIcon />,
+    name: "Subscription Welcome",
+    description: "An animated subscription welcome with three interactive benefit previews and a workspace action.",
+    source: ["components/collected/SubscriptionWelcome.tsx", "components/collected/SubscriptionWelcome.module.css", "components/collected/media/subscription-field-notes.jpg"],
+    importCode: `import SubscriptionWelcome from "@/components/collected/SubscriptionWelcome";`,
+    usage: `<SubscriptionWelcome presentation="dialog" />`,
+    composition: `SubscriptionWelcome
+├── Centered welcome and benefit introduction
+├── Three illustrated benefit buttons and captions
+└── Primary workspace action`,
+    api: [
+      {
+        name: "SubscriptionWelcome",
+        description: "The heading, benefit cards, and action enter in sequence. Cards arrive 80ms apart. Hover and focus lift the window and its detail card. Activate a benefit to play its demo, or activate it again to reset it. The native dialog returns focus when dismissed. Reduced motion shows each state immediately.",
+        props: [
+          ["theme", '"light" | "dark"', '"dark"', "Sets the surface and accent colors."],
+          ["presentation", '"inline" | "dialog"', '"inline"', "Shows the open panel or a button that launches a modal."],
+          ["title", "string", '"Welcome to Studio Plus"', "Welcome heading and accessible dialog name."],
+          ["description", "string", "Subscription benefits introduction", "Centered supporting copy and accessible dialog description."],
+          ["benefits", "readonly Benefit[]", "Profile, AI assistant, coding tools", "Each item has a unique kind, a title, and a description. Kinds are profile, assistant, and editor."],
+          ["actionLabel", "string", '"Open workspace"', "Label for the primary action."],
+          ["replay", "boolean", "false", "Adds a control outside the inline panel to reset the demos and replay the entrance."],
+          ["onContinue", "() => void", "—", "Optional client callback after the visitor continues."],
+        ],
+      },
+    ],
+    examples: [
+      {
+        id: "dark",
+        title: "Dark",
+        code: `<SubscriptionWelcome replay />`,
+        layout: { align: "stretch" },
+        preview: <div className={subscriptionWelcomeStyles.stage} data-surface="dark"><SubscriptionWelcome replay /></div>,
+      },
+      {
+        id: "light",
+        title: "Light",
+        code: `<SubscriptionWelcome theme="light" replay />`,
+        layout: { align: "stretch" },
+        preview: <div className={subscriptionWelcomeStyles.stage}><SubscriptionWelcome theme="light" replay /></div>,
+      },
+      {
+        id: "dialog",
+        title: "Dialog",
+        code: `<SubscriptionWelcome presentation="dialog" />`,
+        layout: { align: "stretch" },
+        preview: <div className={subscriptionWelcomeStyles.stage} data-surface="dark"><SubscriptionWelcome presentation="dialog" /></div>,
+      },
+    ],
+    frame: <div className={`${subscriptionWelcomeStyles.stage} ${subscriptionWelcomeStyles.frame}`} data-surface="dark"><SubscriptionWelcome replay /></div>,
+    origin: {
+      site: "X",
+      url: "https://x.com/i/premium_sign_up?referring_page=grok-bot-offer%3Ahome-sidebar&post_purchase_url=https%3A%2F%2Fx.com%2Fi%2Fchat%2Fbots%2Fdefault",
+      capturedOn: "2026-12-01",
+    },
+    substitutions: [
+      ["Centered heading, three preview columns, and bottom action", "Same hierarchy with stacked previews on phones", "Keeps the reference’s reading order and gives each mobile preview enough room."],
+      ["X, Grok, and Cursor visuals", "Studio Plus, original profile, assistant, and editor scenes, and a bicycle vendor photograph", "Uses original and portfolio artwork in the benefit previews."],
+      ["Dark surfaces and source typography", "Sampled charcoal, muted gray, and white surfaces with Inter and a matching light theme", "Follows the reference’s tonal hierarchy and uses the Collected typography scale."],
+      ["Welcome shown at rest in the screenshot", "Staggered entrance, replay, hover and focus motion, and one demo per benefit", "Makes the states inspectable in the live specimen."],
+      ["Open Grok Bot action", "Local completion state with an optional callback", "Demonstrates how the welcome flow ends."],
+      ["Post-subscription overlay in the screenshot", "Inline specimen and a keyboard-accessible native dialog", "Lets readers inspect the layout and try opening, dismissing, and continuing."],
+    ],
+    fidelity: [
+      ["Source access", "The supplied screenshot shows the signed-in welcome. The linked route redirected to sign-in during review."],
+      ["Design comparison", "The centered header, equal-width preview row, captions, and bottom action follow the screenshot hierarchy. The artwork, theme, and demo states are original."],
+      ["Color samples", "The screenshot measures #141414 for the panel, #222120 for the preview tiles, #999999 for muted copy, and #ffffff for the primary action."],
+      ["Typography and layout", "Estimated from the 2× screenshot. The desktop heading is 28px at weight 500, supporting copy and captions are 16px at weight 400, and the action is 14px at weight 500. Three previews stack at phone widths."],
+      ["Motion", "A 430ms reveal with an 80ms card stagger. Preview layers lift over 340–380ms. Reduced motion removes the transitions and entrances."],
+    ],
+  },
   {
     slug: "stripe-feature-grid",
     icon: <StripeGridIcon />,
