@@ -9,6 +9,14 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
+/** A heading, three benefit previews, and a primary action. */
+export const SubscriptionWelcomeIcon = () => (
+  <Icon>
+    <rect x="1.75" y="2.75" width="16.5" height="14.5" rx="2" />
+    <path d="M7 5.75h6M4.75 8.75h2v4h-2zM9 8.75h2v4H9zM13.25 8.75h2v4h-2zM6.75 15h6.5" strokeLinecap="round" />
+  </Icon>
+);
+
 /** A stack of cards in depth. */
 export const CardStackIcon = () => (
   <Icon>
